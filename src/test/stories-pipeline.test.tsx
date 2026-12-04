@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { A1_STAGE_CONTENTS, A1_STAGES } from "@/content/a1";
 import { FIXTURE_STORY_PACKAGE } from "@/content/stories";
-import { MediaPlayer } from "@/components/listening/MediaPlayer";
+import { SessionWorkspaceProvider } from "@/components/simple/SessionWorkspaceContext";
+import { StageStep2Subtitles } from "@/components/simple/stage/StageStep2Subtitles";
+import type { StoryPart } from "@/lib/simple/schemas";
 import {
   applyStoryPackageToStage,
   checkStoryCefrLevel,
@@ -11,7 +13,14 @@ import {
   storyPackageSchema,
 } from "@/lib/path/stories-pipeline";
 
+class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", ResizeObserverMock);
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async () => {});
 });
@@ -19,9 +28,10 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
-describe("Stories pipeline TS loader, CEFR check, and MediaPlayer sync", () => {
+describe("Stories pipeline TS loader, CEFR check, and Simple Mode StageStep2Subtitles", () => {
   it("validates fixture story JSON and converts it into listening_guided, shadowing, and listening_final units", () => {
     const parsed = storyPackageSchema.parse(FIXTURE_STORY_PACKAGE);
     expect(parsed.slug).toBe("morning-bread-walk");
@@ -95,67 +105,71 @@ describe("Stories pipeline TS loader, CEFR check, and MediaPlayer sync", () => {
     }
   });
 
-  it("syncs highlighted sentence in MediaPlayer with start_ms/end_ms, opens tap-a-word card, and sets 0.75/1/1.25 speeds", async () => {
-    const { container } = render(
-      <MediaPlayer
-        clip={{
-          id: FIXTURE_STORY_PACKAGE.slug,
-          title: FIXTURE_STORY_PACKAGE.title,
-          topic: "Market",
-          description: "Synced fixture story",
-          media_type: "audio",
-          media_url: FIXTURE_STORY_PACKAGE.audioUrl,
-          thumbnail_url: FIXTURE_STORY_PACKAGE.cover400,
-          duration_seconds: 15,
-          difficulty_level: "A1",
-          transcript: FIXTURE_STORY_PACKAGE.segments.map((s) => s.text).join(" "),
-          source: "Daily Hour Stories",
-          is_sample: false,
-          vocabulary_references: [],
-        }}
-        position={0}
-        segments={FIXTURE_STORY_PACKAGE.segments}
-        glossary={[
-          {
-            word: "market",
-            normalized: "market",
-            englishDefinition: "A place where people buy fresh food.",
-            synonyms: ["shop", "store"],
-            arabicHint: null,
-            sentence: "I walk to the small market.",
-            wordAudioRef: null,
-            sentenceAudioRef: null,
-          },
-        ]}
-        onProgress={() => {}}
-        onEnded={() => {}}
-        onPersistence={() => {}}
-      />,
+  it("renders synced fixture story segments in Simple Mode StageStep2Subtitles, highlights clicked sentences, and cycles 0.75/1/1.25 speeds", () => {
+    const fixtureStoryPart: StoryPart = {
+      id: FIXTURE_STORY_PACKAGE.slug,
+      storyId: FIXTURE_STORY_PACKAGE.slug,
+      partNumber: 1,
+      title: FIXTURE_STORY_PACKAGE.title,
+      level: "A1",
+      audioUrl: FIXTURE_STORY_PACKAGE.audioUrl,
+      coverUrl: FIXTURE_STORY_PACKAGE.cover400,
+      durationSec: 15,
+      sentences: FIXTURE_STORY_PACKAGE.segments.map((s) => ({
+        text: s.text,
+        startMs: s.start_ms,
+        endMs: s.end_ms,
+        newWords: [],
+        arabic: null,
+      })),
+      pages: [
+        {
+          pageNumber: 1,
+          text: FIXTURE_STORY_PACKAGE.segments.map((s) => s.text).join(" "),
+          imageUrl: FIXTURE_STORY_PACKAGE.cover400,
+          phrases: FIXTURE_STORY_PACKAGE.segments.map((s) => s.text),
+        },
+      ],
+      writingQuestions: ["What did you hear in the story?"],
+      speakingPrompt: "Retell the story in your own words.",
+      grammarStageId: 1,
+    };
+
+    const onChangeSpeed = vi.fn();
+    const { rerender } = render(
+      <SessionWorkspaceProvider value={{ setFooterState: () => {} }}>
+        <StageStep2Subtitles
+          story={fixtureStoryPart}
+          audioSpeed={1}
+          onChangeSpeed={onChangeSpeed}
+          onCompleteStep={() => {}}
+        />
+      </SessionWorkspaceProvider>,
     );
 
-    const audio = container.querySelector("audio")!;
-    Object.defineProperty(audio, "duration", { value: 15, configurable: true });
-    fireEvent.loadedMetadata(audio);
+    const thirdSentenceText = FIXTURE_STORY_PACKAGE.segments[2]!.text;
+    const thirdBtn = screen.getByRole("button", { name: thirdSentenceText });
+    fireEvent.click(thirdBtn);
+    expect(screen.getByRole("button", { name: thirdSentenceText })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(screen.getByText(/Sentence 3 of 4/i)).toBeInTheDocument();
 
-    // Seek to 8s -> falls inside segment 3 (7000..10600 ms)
-    fireEvent.change(screen.getByLabelText("Playback progress"), { target: { value: "8" } });
-    const segs = screen.getByLabelText("Synced transcript segments").children;
-    expect(segs[2]).toHaveAttribute("data-active", "true");
-    expect(segs[0]).toHaveAttribute("data-active", "false");
+    fireEvent.click(screen.getByRole("button", { name: "1x" }));
+    expect(onChangeSpeed).toHaveBeenCalledWith(1.25);
 
-    // Quick speed buttons 0.75x / 1x / 1.25x
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "0.75×" }));
-    });
-    expect(audio.playbackRate).toBe(0.75);
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "1.25×" }));
-    });
-    expect(audio.playbackRate).toBe(1.25);
-
-    // Tap a word -> shows definition card
-    fireEvent.click(screen.getByRole("button", { name: "market." }));
-    const card = screen.getByLabelText("Tap-a-word card");
-    expect(card).toHaveTextContent("A place where people buy fresh food.");
+    rerender(
+      <SessionWorkspaceProvider value={{ setFooterState: () => {} }}>
+        <StageStep2Subtitles
+          story={fixtureStoryPart}
+          audioSpeed={1.25}
+          onChangeSpeed={onChangeSpeed}
+          onCompleteStep={() => {}}
+        />
+      </SessionWorkspaceProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "1.25x" }));
+    expect(onChangeSpeed).toHaveBeenCalledWith(0.75);
   });
 });

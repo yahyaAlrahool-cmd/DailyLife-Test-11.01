@@ -114,10 +114,12 @@ export const useAuth = () => useContext(Ctx);
 
 export async function signOut(
   navigate: (opts: { to: "/auth"; replace: true }) => unknown,
-  queryClient: ReturnType<typeof useQueryClient>,
+  queryClient?: ReturnType<typeof useQueryClient>,
 ) {
-  await queryClient.cancelQueries();
-  queryClient.clear();
+  if (queryClient) {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+  }
   const { endSession } = await import("@/services/auth");
   await endSession();
   await navigate({ to: "/auth", replace: true });

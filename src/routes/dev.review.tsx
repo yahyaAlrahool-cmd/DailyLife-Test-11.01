@@ -1,6 +1,6 @@
 import { Suspense, lazy } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { LoadingRecords } from "@/components/data/QueryStates";
+import { SimplePendingFallback } from "@/components/simple/SimplePendingFallback";
 
 const DevReviewPage = lazy(() =>
   import("@/components/path/DevReviewPage").then((m) => ({ default: m.DevReviewPage })),
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/dev/review")({
     meta: [{ title: "Content Review (DEV) — Daily Hour" }],
   }),
   component: () => (
-    <Suspense fallback={<LoadingRecords />}>
+    <Suspense fallback={<SimplePendingFallback />}>
       <DevReviewPage />
     </Suspense>
   ),

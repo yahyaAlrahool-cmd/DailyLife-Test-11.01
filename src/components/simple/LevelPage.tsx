@@ -4,6 +4,7 @@ import { Flame, Play, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { SimpleDevControls } from "@/components/simple/SimpleDevControls";
 import { SimpleConfirmDialog } from "@/components/simple/SimpleConfirmDialog";
+import { LevelPlacementCard } from "@/components/simple/LevelPlacementCard";
 import { UI_STRINGS, pickUi } from "@/content/simple/ui-strings";
 import { loadCatalog, loadStoryPart } from "@/lib/simple/data";
 import { buildStagePlan, describeStageResume, formatGoalLabel } from "@/lib/simple/plan";
@@ -216,6 +217,8 @@ export function LevelPage() {
           </div>
         </div>
       </section>
+
+      <LevelPlacementCard catalog={catalog} lang={lang} />
 
       {/* Today's Plan (steps with minutes) matching Stage 9 steps screenshot */}
       <section className="space-y-3" aria-labelledby="today-plan-heading">

@@ -1,9 +1,8 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/path")({
-  component: PathLayout,
+  beforeLoad: () => {
+    throw redirect({ to: "/learn", replace: true });
+  },
+  component: () => <div className="min-h-[100dvh] w-full bg-[#0f0d0e]" />,
 });
-
-function PathLayout() {
-  return <Outlet />;
-}

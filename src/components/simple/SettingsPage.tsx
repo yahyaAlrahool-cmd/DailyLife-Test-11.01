@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { QueryClientContext } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { UI_STRINGS, pickUi } from "@/content/simple/ui-strings";
+import { signOut, useAuth } from "@/lib/auth";
+import { isDevAuthBypassEnabled } from "@/lib/dev-auth";
 import { DAILY_GOAL_PRESETS, clampDailyGoalMinutes, formatGoalLabel } from "@/lib/simple/plan";
 import { formatHourLabel } from "@/lib/simple/activity/day-boundary";
 import { downloadActivityExportJson } from "@/lib/simple/activity/export";
@@ -12,6 +17,11 @@ import { SimpleConfirmDialog } from "@/components/simple/SimpleConfirmDialog";
 const DAY_START_HOUR_OPTIONS = [0, 2, 3, 4, 5, 6] as const;
 
 export function SettingsPage() {
+  const navigate = useNavigate();
+  const queryClient = useContext(QueryClientContext);
+  const { user } = useAuth();
+  const devBypass = isDevAuthBypassEnabled();
+  const [signingOut, setSigningOut] = useState(false);
   const { settings, updateSettings, clearActivityHistory, resetAll } = useSimpleStore();
   const [customMinutes, setCustomMinutes] = useState(String(settings.dailyGoalMinutes));
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
@@ -308,6 +318,35 @@ export function SettingsPage() {
           <p role="status" className="text-sm text-[#2fd37a]">
             {resetMessage}
           </p>
+        )}
+      </section>
+
+      {/* Account & Sign out */}
+      <section className="space-y-3 border-t border-[#2b2728] pt-6">
+        <p className="text-sm font-semibold text-[#f4f1f0]">Account</p>
+        {user?.email && (
+          <p className="text-xs text-[#a8a2a3]">
+            Signed in as <strong className="text-[#f4f1f0]">{user.email}</strong>
+            {devBypass ? " (DEV auth bypass)" : ""}
+          </p>
+        )}
+        {!devBypass && user && (
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={async () => {
+              setSigningOut(true);
+              try {
+                await signOut(navigate, queryClient);
+              } finally {
+                setSigningOut(false);
+              }
+            }}
+            className="dh-simple-btn dh-simple-btn-surface"
+          >
+            <LogOut className="size-4 text-[#a8a2a3]" aria-hidden="true" />
+            <span>{signingOut ? "Signing out…" : "Sign out"}</span>
+          </button>
         )}
       </section>
 

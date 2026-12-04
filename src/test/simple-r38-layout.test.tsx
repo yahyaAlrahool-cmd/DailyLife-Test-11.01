@@ -7,9 +7,6 @@ import { StageStep4PracticeWords } from "@/components/simple/stage/StageStep4Pra
 import { StageStep5ReadAndType } from "@/components/simple/stage/StageStep5ReadAndType";
 import { StageStep6Grammar } from "@/components/simple/stage/StageStep6Grammar";
 import { SessionWorkspaceProvider } from "@/components/simple/SessionWorkspaceContext";
-import { MediaPlayer } from "@/components/listening/MediaPlayer";
-import { ListeningUnitView } from "@/components/path/UnitViewsCore";
-import { ReadingUnitView } from "@/components/path/UnitViewsPractice";
 import { groupSegmentsIntoParagraphs } from "@/lib/simple/paragraph-merge";
 import {
   MOCK_GRAMMAR_RULES,
@@ -17,8 +14,6 @@ import {
   MOCK_STORY_PARTS,
   MOCK_WORDS_350,
 } from "@/content/simple/mock/data";
-import { FIXTURE_STORY_PACKAGE } from "@/content/stories";
-import type { StageUnit } from "@/services/learningPath.schemas";
 
 class ResizeObserverMock {
   observe() {}
@@ -26,7 +21,10 @@ class ResizeObserverMock {
   disconnect() {}
 }
 
-function assertNoCardBackgroundWrapsElement(el: HTMLElement | null, stopAt: HTMLElement | null = null) {
+function assertNoCardBackgroundWrapsElement(
+  el: HTMLElement | null,
+  stopAt: HTMLElement | null = null,
+) {
   let cur: HTMLElement | null = el;
   while (cur && cur !== stopAt) {
     const cls = cur.className ?? "";
@@ -161,7 +159,9 @@ describe("PART R3.8: HelperDock position, Step 6 narrow layout, and cardless con
 
   it("R3.8.3: Step 5 Read Along, Step 2 Subtitles, and Step 3 Pick Words render story text without a card background and merge segments into continuous paragraphs (< segment count)", () => {
     expect(story.sentences.length).toBeGreaterThanOrEqual(4);
-    expect(groupSegmentsIntoParagraphs(story.sentences).length).toBeLessThan(story.sentences.length);
+    expect(groupSegmentsIntoParagraphs(story.sentences).length).toBeLessThan(
+      story.sentences.length,
+    );
 
     // 1. Step 5 Read along
     render(
@@ -229,118 +229,5 @@ describe("PART R3.8: HelperDock position, Step 6 narrow layout, and cardless con
     expect(pickParagraphs.length).toBeGreaterThanOrEqual(1);
     expect(pickParagraphs.length).toBeLessThan(story.sentences.length);
     assertNoCardBackgroundWrapsElement(pickParagraphs[0]!);
-  });
-
-  it("R3.8.3: Path Listening Pass 2, ReadingUnitView, and MediaPlayer render continuous borderless paragraphs (< segment count)", () => {
-    // 1. MediaPlayer
-    const { container: mpContainer } = render(
-      <MediaPlayer
-        clip={{
-          id: FIXTURE_STORY_PACKAGE.slug,
-          title: FIXTURE_STORY_PACKAGE.title,
-          topic: "Market",
-          description: "Synced fixture story",
-          media_type: "audio",
-          media_url: FIXTURE_STORY_PACKAGE.audioUrl,
-          thumbnail_url: null,
-          duration_seconds: 15,
-          difficulty_level: "A1",
-          transcript: FIXTURE_STORY_PACKAGE.segments.map((s) => s.text).join(" "),
-          source: "Daily Hour Stories",
-          is_sample: false,
-          vocabulary_references: [],
-        }}
-        position={0}
-        segments={FIXTURE_STORY_PACKAGE.segments}
-        glossary={[]}
-        onProgress={() => {}}
-        onEnded={() => {}}
-        onPersistence={() => {}}
-      />,
-    );
-    const mpSurface = screen.getByTestId("media-transcript-surface");
-    const mpParas = mpContainer.querySelectorAll('[data-testid="media-transcript-paragraph"]');
-    expect(mpParas.length).toBeGreaterThanOrEqual(1);
-    expect(mpParas.length).toBeLessThan(FIXTURE_STORY_PACKAGE.segments.length);
-    assertNoCardBackgroundWrapsElement(mpParas[0] as HTMLElement, mpSurface);
-
-    cleanup();
-
-    // 2. Classic Path Listening Pass 2
-    const listenUnit: StageUnit = {
-      id: "u-listen",
-      stageId: "a1-1",
-      orderIndex: 3,
-      prerequisiteUnitIds: [],
-      kind: "listening_guided",
-      priorityBucket: "core_stage",
-      skillFocus: "listening",
-      title: "Listening",
-      estimatedMin: 10,
-      completed: false,
-      payload: {
-        kind: "listening_guided",
-        source: "story_segments",
-        storyId: "s-1",
-        storyTitle: "Morning Walk",
-        audioRef: null,
-        isMockTiming: false,
-        segments: FIXTURE_STORY_PACKAGE.segments,
-        glossary: [],
-        comprehensionQuestions: [],
-        dictationSentences: [],
-      },
-    };
-    render(<ListeningUnitView unit={listenUnit} showArabicHints={false} onComplete={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: /Pass 2 · Subtitles/i }));
-    const pathListenSurface = screen.getByTestId("path-listening-text-surface");
-    const pathListenParas = pathListenSurface.querySelectorAll(
-      '[data-testid="path-listening-paragraph"]',
-    );
-    expect(pathListenParas.length).toBeGreaterThanOrEqual(1);
-    expect(pathListenParas.length).toBeLessThan(FIXTURE_STORY_PACKAGE.segments.length);
-    assertNoCardBackgroundWrapsElement(
-      pathListenParas[0] as HTMLElement,
-      pathListenSurface.parentElement,
-    );
-
-    cleanup();
-
-    // 3. Classic Path ReadingUnitView
-    const sentencesText =
-      "I wake up early. I wash my face. I drink warm tea. Then I walk to work. My friend greets me at the gate. We start our morning task.";
-    const readingUnit: StageUnit = {
-      id: "u-read",
-      stageId: "a1-1",
-      orderIndex: 4,
-      prerequisiteUnitIds: [],
-      kind: "reading",
-      priorityBucket: "core_stage",
-      skillFocus: "reading",
-      title: "Morning Routine",
-      estimatedMin: 10,
-      completed: false,
-      payload: {
-        kind: "reading",
-        title: "Morning Routine",
-        text: sentencesText,
-        tokens: sentencesText.split(/\s+/),
-        glossary: [],
-        coverageMetadata: { verifiedPct: 97, targetMinPct: 95, targetMaxPct: 98, unknownWords: [] },
-        comprehensionQuestions: [],
-      },
-    };
-    const { container: readContainer } = render(
-      <ReadingUnitView unit={readingUnit} showArabicHints={false} onComplete={() => {}} />,
-    );
-    const readTextBox = readContainer.querySelector("#unit-reading-text") as HTMLElement | null;
-    expect(readTextBox).not.toBeNull();
-    const readParas = readTextBox!.querySelectorAll('[data-testid="path-reading-paragraph"]');
-    expect(readParas.length).toBeGreaterThanOrEqual(1);
-    expect(readParas.length).toBeLessThan(6);
-    assertNoCardBackgroundWrapsElement(
-      readParas[0] as HTMLElement,
-      readTextBox!.parentElement,
-    );
   });
 });

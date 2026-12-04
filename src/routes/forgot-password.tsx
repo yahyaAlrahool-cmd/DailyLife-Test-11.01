@@ -50,11 +50,11 @@ function ForgotPassword() {
         title="Check your email"
         sub={`If an account exists for ${email.trim()}, we've sent a link to reset your password.`}
       >
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-[#a8a2a3]">
           The link opens a page where you choose a new password. Check your spam folder if it
           doesn't arrive in a few minutes.
         </p>
-        <Link to="/auth" className="btn btn-primary mt-6 min-h-12 w-full">
+        <Link to="/auth" className="dh-simple-btn dh-simple-btn-primary mt-6 min-h-12 w-full">
           Back to sign in
         </Link>
       </AuthLayout>
@@ -68,7 +68,7 @@ function ForgotPassword() {
       footer={
         <Link
           to="/auth"
-          className="font-semibold text-brand-text underline-offset-4 hover:underline"
+          className="font-semibold text-[#2fd37a] underline-offset-4 hover:underline"
         >
           Back to sign in
         </Link>
@@ -95,7 +95,7 @@ function ForgotPassword() {
           variant="unstyled"
           size="content"
           disabled={busy}
-          className="btn btn-primary min-h-12 w-full text-base"
+          className="dh-simple-btn dh-simple-btn-primary min-h-12 w-full text-base"
         >
           {busy ? "Sending…" : "Send reset link"}
         </Button>

@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { fsrsCardRecordSchema } from "@/services/learningPath.schemas";
-import {
-  activityEventSchema,
-  dailyActivityAggregateSchema,
-} from "@/lib/simple/activity/schemas";
+import { activityEventSchema, dailyActivityAggregateSchema } from "@/lib/simple/activity/schemas";
 
 export * from "@/lib/simple/activity/schemas";
 
@@ -343,6 +340,26 @@ export const simpleProgressSchema = z.object({
   minutesByDay: z.record(z.string(), z.number().nonnegative()).default({}),
   completedPlanDays: z.array(z.string()).default([]),
   dismissedReportDayKey: z.string().nullable().default(null),
+  placementResult: z
+    .object({
+      completedAt: z.string(),
+      overallStartStage: z.string(),
+      placedLevel: z.enum(["A1", "A2", "B1", "B2"]),
+      placedStageNumber: z.number().int().positive(),
+      reinforcementSkill: z.string(),
+      advisoryNotes: z.array(z.string()),
+      skillSummary: z.record(
+        z.string(),
+        z.object({
+          band: z.string(),
+          scorePct: z.number(),
+          advisoryOnly: z.boolean(),
+        }),
+      ),
+    })
+    .nullable()
+    .optional()
+    .default(null),
   devUnlockAllStages: z.boolean().default(false),
   devFpsOverlay: z.boolean().default(false),
 });

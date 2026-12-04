@@ -1,18 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  AlertTriangle,
-  Check,
-  CheckCircle2,
-  Download,
-  FileText,
-  XCircle,
-} from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Download, FileText, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "@/content/a2";
 import "@/content/b1";
 import "@/content/b2";
-import { PageHeader } from "@/lib/app";
 import {
   approveAllInStage,
   buildReviewReportJson,
@@ -77,13 +69,13 @@ export function DevReviewPage() {
 
   if (!import.meta.env.DEV) {
     return (
-      <section className="surface-card mx-auto my-8 max-w-xl space-y-4 p-6">
-        <h1 className="text-xl font-semibold">Content Review Tool unavailable</h1>
-        <p className="text-sm text-muted-foreground">
+      <section className="dh-simple-card mx-auto my-8 max-w-xl space-y-4 p-6">
+        <h1 className="text-xl font-semibold text-[#f4f1f0]">Content Review Tool unavailable</h1>
+        <p className="text-sm text-[#a8a2a3]">
           The /dev/review tool is strictly available in development mode.
         </p>
-        <Link to="/path" className="btn btn-primary min-h-10 px-4 text-sm">
-          Back to Learning Path
+        <Link to="/learn" className="dh-simple-btn dh-simple-btn-primary text-sm">
+          Back to Learn
         </Link>
       </section>
     );
@@ -125,36 +117,41 @@ export function DevReviewPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      <PageHeader
-        eyebrow="DEV ONLY · Local Content Review (dh-content-review-v1)"
-        title="Content Review Tool"
-        sub="Review grammar quizzes, listening/reading MCQs, and stage test sets A & B. Status stays in localStorage only."
-        action={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExportJson}
-              className="min-h-9 gap-1.5 text-xs"
-            >
-              <Download className="size-3.5" aria-hidden="true" />
-              Export review-report.json
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExportMd}
-              className="min-h-9 gap-1.5 text-xs"
-            >
-              <FileText className="size-3.5" aria-hidden="true" />
-              Export review-report.md
-            </Button>
-            <Link to="/path" className="btn btn-outline min-h-9 px-3 text-xs">
-              Back to Path
-            </Link>
-          </div>
-        }
-      />
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#2b2728] pb-5">
+        <div className="space-y-1">
+          <p className="font-mono text-xs uppercase text-[#2fd37a]">
+            DEV ONLY · Local Content Review (dh-content-review-v1)
+          </p>
+          <h1 className="text-3xl font-extrabold text-[#f4f1f0]">Content Review Tool</h1>
+          <p className="max-w-xl text-sm text-[#a8a2a3]">
+            Review grammar quizzes, listening/reading MCQs, and stage test sets A &amp; B. Status
+            stays in localStorage only.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExportJson}
+            className="min-h-9 gap-1.5 text-xs"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            Export review-report.json
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExportMd}
+            className="min-h-9 gap-1.5 text-xs"
+          >
+            <FileText className="size-3.5" aria-hidden="true" />
+            Export review-report.md
+          </Button>
+          <Link to="/learn" className="dh-simple-btn dh-simple-btn-surface min-h-9 px-3 text-xs">
+            Back to Learn
+          </Link>
+        </div>
+      </header>
 
       <section className="surface-card flex flex-wrap items-center gap-3 p-4">
         <label className="flex items-center gap-2 text-xs font-medium">
@@ -216,9 +213,12 @@ export function DevReviewPage() {
       <section className="surface-card space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="eyebrow">Tutor AI Output Safety & Schema Validator</p>
+            <p className="font-mono text-xs font-semibold uppercase text-[#2fd37a]">
+              Tutor AI Output Safety &amp; Schema Validator
+            </p>
             <p className="text-xs text-muted-foreground">
-              Checks chat, whiteboard, writing correction, or speaking JSON for structure and secret/PII safety.
+              Checks chat, whiteboard, writing correction, or speaking JSON for structure and
+              secret/PII safety.
             </p>
           </div>
           <span

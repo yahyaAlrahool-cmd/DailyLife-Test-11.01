@@ -9,21 +9,18 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Suspense, lazy, useEffect, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import simpleTokensCss from "../styles/simple-tokens.css?url";
 import simpleMotionCss from "../styles/simple-motion.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { PrefsProvider } from "@/lib/app";
 import { SimpleShell } from "@/components/simple/SimpleShell";
 import { SimplePendingFallback } from "@/components/simple/SimplePendingFallback";
 import { AuthProvider } from "@/lib/auth";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth";
 import { globalActivityTracker } from "@/lib/simple/activity/tracker";
 import { Toaster } from "@/components/ui/sonner";
-
-const AppShell = lazy(() => import("@/components/AppShell").then((m) => ({ default: m.AppShell })));
 
 const GOOGLE_FONTS_HREF =
   "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap";
@@ -147,16 +144,6 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 const AUTH_PAGES = ["/auth", "/forgot-password", "/reset-password"];
-const SIMPLE_SHELL_PREFIXES = [
-  "/learn",
-  "/words",
-  "/grammar",
-  "/library",
-  "/progress",
-  "/mistakes",
-  "/plan",
-  "/settings",
-];
 
 let cacheCleanupRan = false;
 
@@ -166,16 +153,8 @@ function RootComponent() {
     select: (s) => s.location.pathname,
   });
 
-  const isFullscreenSession =
-    path.startsWith("/session") ||
-    path.startsWith("/learn/session") ||
-    AUTH_PAGES.some((p) => path.startsWith(p));
-
-  const isSimpleRoute =
-    !isFullscreenSession &&
-    (path === "/" || SIMPLE_SHELL_PREFIXES.some((prefix) => path.startsWith(prefix)));
-
-  const isSimpleVisual = isSimpleRoute || path.startsWith("/learn/session");
+  const isFullscreenRoute =
+    path.startsWith("/learn/session") || AUTH_PAGES.some((p) => path.startsWith(p));
 
   // One-time cleanup on app start to remove any stale Service Workers and CacheStorage entries
   useEffect(() => {
@@ -215,61 +194,34 @@ function RootComponent() {
     globalActivityTracker.onRouteChange(path);
   }, [path]);
 
-  // Keep dark theme consistent without a React 19 inline <script> tag warning
+  // Simple Mode is dark-only
   useEffect(() => {
     if (typeof document === "undefined") return;
-    if (isSimpleVisual) {
-      document.documentElement.classList.add("dark");
-      return;
-    }
-    try {
-      const prefs = JSON.parse(window.localStorage.getItem("dh-prefs") || "{}") as {
-        dark?: boolean;
-      };
-      if (prefs.dark === false) {
-        document.documentElement.classList.remove("dark");
-      } else {
-        document.documentElement.classList.add("dark");
-      }
-    } catch {
-      document.documentElement.classList.add("dark");
-    }
-  }, [isSimpleVisual]);
+    document.documentElement.classList.add("dark");
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <PrefsProvider>
-          {isFullscreenSession ? (
+        {isFullscreenRoute ? (
+          <Outlet />
+        ) : (
+          <SimpleShell>
             <Outlet />
-          ) : isSimpleRoute ? (
-            <SimpleShell>
-              <Outlet />
-            </SimpleShell>
-          ) : (
-            <Suspense fallback={<SimplePendingFallback />}>
-              <AppShell>
-                <Outlet />
-              </AppShell>
-            </Suspense>
+          </SimpleShell>
+        )}
+        {isDevAuthBypassEnabled() &&
+          !path.startsWith("/learn/session") &&
+          !path.startsWith("/grammar/stage") && (
+            <div
+              role="status"
+              aria-label="Development mode notice"
+              className="pointer-events-none fixed right-16 top-3 z-30 rounded-md border border-[#2b2728] bg-[#1b1819] px-2.5 py-1 font-mono text-[11px] font-medium text-[#2fd37a] lg:right-3"
+            >
+              DEV MODE: auth bypassed, mock data only
+            </div>
           )}
-          {isDevAuthBypassEnabled() &&
-            !path.startsWith("/learn/session") &&
-            !path.startsWith("/grammar/stage") && (
-              <div
-                role="status"
-                aria-label="Development mode notice"
-                className={
-                  isSimpleRoute
-                    ? "pointer-events-none fixed right-16 top-3 z-30 rounded-md border border-[#2b2728] bg-[#1b1819] px-2.5 py-1 font-mono text-[11px] font-medium text-[#2fd37a] lg:right-3"
-                    : "pointer-events-none fixed right-3 top-3 z-30 rounded-md border border-primary/40 bg-elevated px-2.5 py-1 font-mono text-[11px] font-medium text-brand-text shadow-soft"
-                }
-              >
-                DEV MODE: auth bypassed, mock data only
-              </div>
-            )}
-          <Toaster />
-        </PrefsProvider>
+        <Toaster />
       </AuthProvider>
     </QueryClientProvider>
   );

@@ -27,9 +27,6 @@ import { StageStep5ReadAndType } from "@/components/simple/stage/StageStep5ReadA
 import { StageStep9FinalExam } from "@/components/simple/stage/StageStep9FinalExam";
 import { DueReviewCard, WordsHubPage } from "@/components/simple/WordsHubPage";
 import { WordDetailPage } from "@/components/simple/WordDetailPage";
-import { GrammarUnitView, ListeningFinalUnitView } from "@/components/path/UnitViewsCore";
-import { StageTestUnitView, WordFamilyUnitView } from "@/components/path/UnitViewsPractice";
-import type { StageUnit } from "@/services/learningPath.schemas";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -447,100 +444,7 @@ describe("PART R3.7: Instant correction in practice modes & mistakes bank", () =
     expect(mistakes).toHaveLength(1);
   });
 
-  it("applies instant correction and 0-on-wrong lock in Classic Path practice units while keeping Final Exam neutral", async () => {
-    const grammarUnit: StageUnit = {
-      id: "u-gram",
-      stageId: "a1-1",
-      orderIndex: 1,
-      prerequisiteUnitIds: [],
-      kind: "grammar_rule",
-      priorityBucket: "core_stage",
-      skillFocus: "grammar",
-      title: "Present Simple",
-      estimatedMin: 10,
-      completed: false,
-      payload: {
-        kind: "grammar_rule",
-        grammarTopic: "Present Simple",
-        boardCards: [
-          {
-            id: "bc-1",
-            kind: "explanation",
-            title: "Present Simple",
-            ruleSummary: "Add -s with he/she/it.",
-            examples: [{ en: "He drinks coffee." }],
-            arabicHint: null,
-          },
-        ],
-        quizItems: [
-          {
-            id: "q1",
-            prompt: "He ___ coffee.",
-            options: ["drink", "drinks"],
-            correctAnswer: "drinks",
-            explanation: "Use -s with he/she/it.",
-          },
-        ],
-      },
-    };
-    const onCompleteGrammar = vi.fn();
-
-    render(
-      <GrammarUnitView unit={grammarUnit} showArabicHints={false} onComplete={onCompleteGrammar} />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "drink" }));
-
-    const panel = screen.getByTestId("practice-feedback-panel");
-    expect(panel).toHaveAttribute("data-feedback-status", "wrong");
-    expect(panel).toHaveTextContent("Use -s with he/she/it.");
-    expect(screen.getByRole("link", { name: /Review the rule/i })).toHaveAttribute(
-      "href",
-      "#unit-rule-board",
-    );
-
-    // Clicking Complete unit passes 0% (wrong scores 0)
-    fireEvent.click(screen.getByRole("button", { name: /Complete unit \(0%\)/i }));
-    expect(onCompleteGrammar).toHaveBeenCalledWith(0);
-
-    cleanup();
-
-    const finalListenUnit: StageUnit = {
-      id: "u-listen-final",
-      stageId: "a1-1",
-      orderIndex: 2,
-      prerequisiteUnitIds: [],
-      kind: "listening_final",
-      priorityBucket: "core_stage",
-      skillFocus: "listening",
-      title: "Final Listen",
-      estimatedMin: 8,
-      completed: false,
-      payload: {
-        kind: "listening_final",
-        source: "story_segments",
-        storyId: "s1",
-        storyTitle: "Morning",
-        audioRef: null,
-        summaryPrompt: "Listen once more.",
-        segments: [{ id: "seg1", start_ms: 0, end_ms: 1000, confidence: 1, text: "Good morning." }],
-        checkQuestion: {
-          id: "fq1",
-          prompt: "What greeting was used?",
-          options: ["Good night", "Good morning"],
-          correctAnswer: "Good morning",
-          explanation: "The speaker said Good morning.",
-        },
-      },
-    };
-    const onCompleteFinal = vi.fn();
-    render(<ListeningFinalUnitView unit={finalListenUnit} onComplete={onCompleteFinal} />);
-    fireEvent.click(screen.getByRole("button", { name: "Good night" }));
-    fireEvent.click(screen.getByRole("button", { name: "Complete final listen" }));
-    expect(onCompleteFinal).toHaveBeenCalledWith(0);
-
-    cleanup();
-
-    // Negative test: Final Exam MUST NOT show instant correction feedback panel
+  it("keeps Simple Mode StageStep9FinalExam neutral with Answer saved only (no instant correction panel)", () => {
     render(
       <SessionWorkspaceProvider value={{ setFooterState: () => {} }}>
         <StageStep9FinalExam
@@ -561,89 +465,5 @@ describe("PART R3.7: Instant correction in practice modes & mistakes bank", () =
     expect(screen.queryByTestId("practice-feedback-panel")).not.toBeInTheDocument();
     expect(screen.queryByText(/Correct answer:/i)).not.toBeInTheDocument();
     expect(screen.getByTestId("exam-answer-saved")).toHaveTextContent("Answer saved");
-
-    cleanup();
-
-    // Negative test: Classic StageTestUnitView stays neutral with Answer saved only
-    const testUnit: StageUnit = {
-      id: "u-test",
-      stageId: "a1-1",
-      orderIndex: 9,
-      prerequisiteUnitIds: [],
-      kind: "stage_test_reading",
-      priorityBucket: "core_stage",
-      skillFocus: "reading",
-      title: "Stage Reading Test",
-      estimatedMin: 12,
-      completed: false,
-      payload: {
-        kind: "stage_test_reading",
-        skillPart: "reading",
-        minSkillPct: 60,
-        minOverallPct: 80,
-        passageOrStimulus: "Ali drinks tea.",
-        questions: [
-          {
-            id: "tq1",
-            prompt: "What does Ali drink?",
-            options: ["coffee", "tea"],
-            correctAnswer: "tea",
-            explanation: "He drinks tea.",
-          },
-        ],
-        retakeQuestions: [],
-      },
-    };
-    render(<StageTestUnitView unit={testUnit} onComplete={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "coffee" }));
-    expect(screen.queryByTestId("practice-feedback-panel")).not.toBeInTheDocument();
-    expect(screen.getByTestId("exam-answer-saved")).toHaveTextContent("Answer saved");
-  });
-
-  it("wires WordFamilyUnitView with instant feedback, missing-explanation DEV log, mistake bank, and 0-on-wrong score", async () => {
-    const wfUnit: StageUnit = {
-      id: "u-wf",
-      stageId: "a2-1",
-      orderIndex: 5,
-      prerequisiteUnitIds: [],
-      kind: "word_family",
-      priorityBucket: "core_stage",
-      skillFocus: "vocabulary",
-      title: "Word Families",
-      estimatedMin: 8,
-      completed: false,
-      payload: {
-        kind: "word_family",
-        availableFromLevel: "A2",
-        affixes: ["-able", "-er", "-ful", "-less"],
-        items: [
-          {
-            baseWord: "care",
-            affix: "-less",
-            partOfSpeech: "adjective",
-            derivedWord: "careless",
-            example: "A careless step broke the cup.",
-          },
-        ],
-      },
-    };
-    const onComplete = vi.fn();
-
-    render(<WordFamilyUnitView unit={wfUnit} onComplete={onComplete} />);
-
-    // Enter a non-dictionary base word and validate
-    fireEvent.change(screen.getByLabelText("Base word"), { target: { value: "zzzzword" } });
-    fireEvent.click(screen.getByRole("button", { name: "Validate build" }));
-
-    const panels = screen.getAllByTestId("practice-feedback-panel");
-    expect(panels[0]).toHaveAttribute("data-feedback-status", "wrong");
-    expect(panels[0]).toHaveTextContent(MISSING_EXPLANATION_TEXT);
-
-    const mistakes = await localSimpleStore.listMistakes();
-    expect(mistakes).toHaveLength(1);
-    expect(mistakes[0]?.sourceLabel).toContain("Word Families");
-
-    fireEvent.click(screen.getByRole("button", { name: "Complete word family unit" }));
-    expect(onComplete).toHaveBeenCalledWith(0);
   });
 });

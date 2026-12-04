@@ -17,7 +17,6 @@ export const UI_STRINGS = {
     plan: { en: "Plan", ar: "الخطة" },
     settings: { en: "Settings", ar: "الإعدادات" },
     more: { en: "More", ar: "المزيد" },
-    advancedPath: { en: "Advanced path", ar: "المسار المتقدم" },
     streak: { en: "Streak", ar: "السلسلة" },
     days: { en: "days", ar: "أيام" },
   },

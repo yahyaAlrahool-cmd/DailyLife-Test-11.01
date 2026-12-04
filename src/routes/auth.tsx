@@ -98,8 +98,8 @@ function AuthPage() {
   if (pendingEmail) {
     return (
       <AuthLayout title="Check your email" sub={`We sent a confirmation link to ${pendingEmail}.`}>
-        <div className="flex items-start gap-3 rounded-md bg-surface p-4 text-sm">
-          <MailCheck className="mt-0.5 size-5 shrink-0 text-brand-text" aria-hidden="true" />
+        <div className="flex items-start gap-3 rounded-[12px] border border-[#2b2728] bg-[#0f0d0e] p-4 text-sm text-[#f4f1f0]">
+          <MailCheck className="mt-0.5 size-5 shrink-0 text-[#2fd37a]" aria-hidden="true" />
           <p>
             Open the link to confirm your account, then come back and sign in. Your account isn't
             active until it's confirmed. Can't find it? Check your spam folder.
@@ -109,7 +109,7 @@ function AuthPage() {
           to="/auth"
           search={{ mode: "signin" }}
           onClick={() => setPendingEmail(null)}
-          className="btn btn-primary mt-6 min-h-12 w-full"
+          className="dh-simple-btn dh-simple-btn-primary mt-6 min-h-12 w-full"
         >
           Back to sign in
         </Link>
@@ -130,7 +130,7 @@ function AuthPage() {
             <Link
               to="/auth"
               search={{ mode: "signin", redirect: to }}
-              className="font-semibold text-brand-text underline-offset-4 hover:underline"
+              className="font-semibold text-[#2fd37a] underline-offset-4 hover:underline"
             >
               Sign in
             </Link>
@@ -141,7 +141,7 @@ function AuthPage() {
             <Link
               to="/auth"
               search={{ mode: "signup", redirect: to }}
-              className="font-semibold text-brand-text underline-offset-4 hover:underline"
+              className="font-semibold text-[#2fd37a] underline-offset-4 hover:underline"
             >
               Create an account
             </Link>
@@ -186,14 +186,14 @@ function AuthPage() {
           </Field>
         )}
         {signup ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-[#a8a2a3]">
             At least 8 characters, with a letter and a number.
           </p>
         ) : (
           <div className="text-right">
             <Link
               to="/forgot-password"
-              className="text-sm font-semibold text-brand-text underline-offset-4 hover:underline"
+              className="text-sm font-semibold text-[#2fd37a] underline-offset-4 hover:underline"
             >
               Forgot password?
             </Link>
@@ -204,7 +204,7 @@ function AuthPage() {
           variant="unstyled"
           size="content"
           disabled={busy}
-          className="btn btn-primary min-h-12 w-full text-base"
+          className="dh-simple-btn dh-simple-btn-primary min-h-12 w-full text-base"
         >
           {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
         </Button>

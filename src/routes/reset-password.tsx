@@ -70,7 +70,7 @@ function ResetPassword() {
   if (status === "checking")
     return (
       <AuthLayout title="Checking your link…">
-        <p className="text-sm text-muted-foreground">One moment.</p>
+        <p className="text-sm text-[#a8a2a3]">One moment.</p>
       </AuthLayout>
     );
 
@@ -80,7 +80,7 @@ function ResetPassword() {
         title="This link has expired"
         sub="Reset links work once and expire after a while."
       >
-        <Link to="/forgot-password" className="btn btn-primary min-h-12 w-full">
+        <Link to="/forgot-password" className="dh-simple-btn dh-simple-btn-primary min-h-12 w-full">
           Send a new link
         </Link>
       </AuthLayout>
@@ -90,11 +90,11 @@ function ResetPassword() {
   if (status === "done") {
     return (
       <AuthLayout title="Password updated">
-        <div className="flex items-start gap-3 rounded-md bg-surface p-4 text-sm">
-          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-brand-text" aria-hidden="true" />
+        <div className="flex items-start gap-3 rounded-[12px] border border-[#2b2728] bg-[#0f0d0e] p-4 text-sm text-[#f4f1f0]">
+          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#2fd37a]" aria-hidden="true" />
           <p>Your new password is saved. Sign in with it to continue.</p>
         </div>
-        <Link to="/auth" className="btn btn-primary mt-6 min-h-12 w-full">
+        <Link to="/auth" className="dh-simple-btn dh-simple-btn-primary mt-6 min-h-12 w-full">
           Sign in
         </Link>
       </AuthLayout>
@@ -131,7 +131,7 @@ function ResetPassword() {
           variant="unstyled"
           size="content"
           disabled={busy}
-          className="btn btn-primary min-h-12 w-full text-base"
+          className="dh-simple-btn dh-simple-btn-primary min-h-12 w-full text-base"
         >
           {busy ? "Saving…" : "Save new password"}
         </Button>

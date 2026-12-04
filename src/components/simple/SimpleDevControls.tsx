@@ -279,6 +279,13 @@ function SimpleDevPanelBody({
           )}
         </div>
 
+        <Link
+          to="/dev/review"
+          className="dh-simple-btn dh-simple-btn-surface min-h-[36px] px-3 text-xs"
+        >
+          <span>Content Review (/dev/review)</span>
+        </Link>
+
         <button
           type="button"
           onClick={() => {
